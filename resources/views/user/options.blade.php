@@ -316,20 +316,20 @@
 @endif
 
 <script>
-  window.onLoad = function() {
-    var screenSize = window.innerWidth;
+//   window.onLoad = function() {
+//     var screenSize = window.innerWidth;
 
-    fetch("/user/option", {
-      method: "GET", // Bisa menggunakan POST jika perlu
-      headers: {
-        "Content-Type": "application/json",
-        "X-CSRF-TOKEN": "{{ csrf_token() }}"
-      },
-      body: JSON.stringify({
-        screen_size: screenSize
-      })
-    });
-  }
+//     fetch("/user/option", {
+//       method: "GET", // Bisa menggunakan POST jika perlu
+//       headers: {
+//         "Content-Type": "application/json",
+//         "X-CSRF-TOKEN": "{{ csrf_token() }}"
+//       },
+//       body: JSON.stringify({
+//         screen_size: screenSize
+//       })
+//     });
+//   }
 
   // Configuration Constants
   const CONFIG = {
@@ -654,23 +654,33 @@
     },
 
     async validateCode(code, fromCamera = false) {
-      try {
-        const response = await fetch(CONFIG.API_ENDPOINTS.CHECK_CODE, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': Utils.getCsrfToken()
-          },
-          body: JSON.stringify({ code })
-        });
+  try {
+    const response = await fetch(CONFIG.API_ENDPOINTS.CHECK_CODE, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': Utils.getCsrfToken()
+      },
+      body: JSON.stringify({ code })
+    });
 
-        const data = await response.json();
-        await this.handleValidationResponse(data, fromCamera);
-      } catch (error) {
-        this.handleValidationError(error);
-      }
-    },
+    const rawText = await response.text();
+    let data;
+
+    try {
+      data = JSON.parse(rawText);
+    } catch (_) {
+      throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 120)}`);
+    }
+
+    await this.handleValidationResponse(data, fromCamera);
+  } catch (error) {
+    this.handleValidationError(error);
+  }
+},
+    
+    
 
     async handleValidationResponse(data, fromCamera = false) {
       if (data.success) {
@@ -686,10 +696,15 @@
           window.location.href = "{{ route('user.pengembalian.index') }}";
         }, 1200);
       } else {
-        // Validasi gagal
+        // Validasi gagal: cegah tampilnya pesan raw exception "Method not supported" ke UI
+        let errorMsg = data.message || 'Kode transaksi tidak ditemukan atau sudah selesai.';
+        if (typeof errorMsg === 'string' && errorMsg.toLowerCase().includes('method is not supported')) {
+          errorMsg = 'Kode tidak ditemukan.';
+        }
+
         Utils.showError(
           this.elements.errorMessage,
-          data.message || 'Kode transaksi tidak ditemukan atau sudah selesai.'
+          errorMsg
         );
 
         const actionsEl = document.getElementById('already-returned-actions');
