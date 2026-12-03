@@ -43,7 +43,9 @@ public function perawatan()
     protected static function booted()
     {
         static::creating(function ($model) {
-            $model->uuid = Str::uuid()->toString(); // generate UUID otomatis saat create
+            if (empty($model->uuid)) {
+                $model->uuid = Str::uuid()->toString(); // generate UUID otomatis saat create
+            }
         });
     }
 

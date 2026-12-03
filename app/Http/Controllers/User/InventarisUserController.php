@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\BmnBarang;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Str;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Imagick;
 use ImagickException;
@@ -62,6 +63,19 @@ class InventarisUserController extends Controller
         $barang = BmnBarang::whereDoesntHave('perawatan', function ($q) {
                 $q->where('jenis_perawatan', 'penghapusan');
             })->where('uuid', $kode)->first();
+
+        // Fallback untuk QR BMN lama yang UUID pada nama file qr_code berbeda dari kolom uuid
+        if (!$barang && Str::isUuid($kode)) {
+            $exactQrPath = 'bmn/qrcode/qr_' . $kode . '.svg';
+            $exactQrFile = 'qr_' . $kode . '.svg';
+
+            $barang = BmnBarang::whereDoesntHave('perawatan', function ($q) {
+                $q->where('jenis_perawatan', 'penghapusan');
+            })->where(function ($q) use ($exactQrPath, $exactQrFile) {
+                $q->where('qr_code', $exactQrPath)
+                  ->orWhere('qr_code', $exactQrFile);
+            })->first();
+        }
 
         if ($barang) {
             // <-- Teruskan parameter 'from' ke halaman detail

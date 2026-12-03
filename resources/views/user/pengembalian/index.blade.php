@@ -246,19 +246,22 @@
         cleanScannedString(raw) {
           if (!raw || typeof raw !== 'string') return '';
           let cleaned = raw.trim().replace(/[\u0000-\u001F\u007F]+/g, '').replace(/\s+/g, ' ');
-          // Jika isi QR adalah URL (contoh: http://.../user/scan-barang/BRG-0001)
+          // Jika isi QR adalah URL (contoh: http://.../user/scan-barang/{uuid})
           if (cleaned.includes('/')) {
+            cleaned = cleaned.split('#')[0].split('?')[0].replace(/\/+$/, '');
             const parts = cleaned.split('/');
-            cleaned = parts.pop() || parts.pop();
-            if (cleaned && cleaned.includes('?')) {
-              cleaned = cleaned.split('?')[0];
-            }
+            cleaned = parts.pop() || '';
           }
           // Normalisasi khusus jika hasil scan memuat prefix 'QR-' dari generator/label lama
           if (cleaned.startsWith('QR-')) {
             cleaned = cleaned.substring(3);
           }
-          return cleaned ? decodeURIComponent(cleaned.trim()) : '';
+          if (!cleaned) return '';
+          try {
+            return decodeURIComponent(cleaned.trim());
+          } catch (_) {
+            return cleaned.trim();
+          }
         },
 
         showModal() {
@@ -406,9 +409,10 @@
             const data = await response.json();
 
             if (response.ok && data.success) {
-              this.highlightValidatedItem(itemCode);
+              const resolvedCode = data.data?.kode_barang || itemCode;
+              this.highlightValidatedItem(resolvedCode);
               ReturnItemManager.updateCounter();
-              Utils.showAlert(data.message || `Barang (${itemCode}) berhasil divalidasi.`);
+              Utils.showAlert(data.message || `Barang (${resolvedCode}) berhasil divalidasi.`);
             } else if (response.status === 409 || data.already_scanned) {
               Utils.showAlert(data.message || `Barang (${itemCode}) sudah dipindai sebelumnya.`);
             } else {

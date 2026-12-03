@@ -27,7 +27,7 @@ class PengembalianController extends Controller
 	{
 		// jika tidak memasukkan kode peminjaman terlebih dahulu maka ada alert error 
 		if (!session()->has('kodePeminjaman')) {
-			toastr()->error('Anda belum memasukkan kode peminjaman');
+			notify()->error()->message('Anda belum memasukkan kode peminjaman')->send();
 			return redirect()->back();
 		}
 
@@ -40,14 +40,14 @@ class PengembalianController extends Controller
 		$peminjaman = Peminjaman::where('kode_peminjaman', $kodePeminjaman)->first();
 
 		if (!$peminjaman) {
-			toastr()->error('Data peminjaman tidak ditemukan');
+			notify()->error()->message('Data peminjaman tidak ditemukan')->send();
 			return redirect()->route('user.option');
 		}
 
 		$pengembalianSudahAda = Pengembalian::where('kode_peminjaman', $peminjaman->kode_peminjaman)->exists();
 		if ($peminjaman->status === 'Selesai' || $pengembalianSudahAda) {
 			session()->forget('kodePeminjaman');
-			toastr()->error('Pengembalian barang sudah selesai');
+			notify()->error()->message('Pengembalian barang sudah selesai')->send();
 			return redirect()->route('user.option');
 		}
 
@@ -136,240 +136,240 @@ class PengembalianController extends Controller
 		], 200);
 	}
 
-    public function store(Request $request)
-    {
-        $kodePeminjaman = session('kodePeminjaman');
-        if (!$kodePeminjaman) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Sesi peminjaman tidak ditemukan atau telah berakhir.'
-            ], 403);
-        }
+	public function store(Request $request)
+	{
+		$kodePeminjaman = session('kodePeminjaman');
+		if (!$kodePeminjaman) {
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Sesi peminjaman tidak ditemukan atau telah berakhir.'
+			], 403);
+		}
 
-        $peminjaman = Peminjaman::where('kode_peminjaman', $kodePeminjaman)->first();
-        if (!$peminjaman) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Data peminjaman aktif tidak ditemukan di sistem.'
-            ], 404);
-        }
+		$peminjaman = Peminjaman::where('kode_peminjaman', $kodePeminjaman)->first();
+		if (!$peminjaman) {
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Data peminjaman aktif tidak ditemukan di sistem.'
+			], 404);
+		}
 
-        $pengembalianExists = Pengembalian::where('kode_peminjaman', $kodePeminjaman)->exists();
-        if ($peminjaman->status === 'Selesai' || $pengembalianExists) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Pengembalian barang sudah selesai'
-            ], 400);
-        }
+		$pengembalianExists = Pengembalian::where('kode_peminjaman', $kodePeminjaman)->exists();
+		if ($peminjaman->status === 'Selesai' || $pengembalianExists) {
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Pengembalian barang sudah selesai'
+			], 400);
+		}
 
-        // 1. Ambil daftar barang dari database peminjaman aktif
-        $detailPeminjamanList = DetailPeminjaman::where('kode_peminjaman', $kodePeminjaman)->get();
-        $expectedItemCodes = $detailPeminjamanList->pluck('kode_barang')->all();
-        $totalExpected = count($expectedItemCodes);
+		// 1. Ambil daftar barang dari database peminjaman aktif
+		$detailPeminjamanList = DetailPeminjaman::where('kode_peminjaman', $kodePeminjaman)->get();
+		$expectedItemCodes = $detailPeminjamanList->pluck('kode_barang')->all();
+		$totalExpected = count($expectedItemCodes);
 
-        if ($totalExpected === 0) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Tidak ada barang yang terdaftar dalam peminjaman aktif ini.'
-            ], 400);
-        }
+		if ($totalExpected === 0) {
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Tidak ada barang yang terdaftar dalam peminjaman aktif ini.'
+			], 400);
+		}
 
-        // 2. Ambil bukti validasi scan server-side yang terikat pada pengguna dan peminjaman aktif
-        $sessionKey = 'scanned_pengembalian_' . (Auth::id() ?? 'user') . '_' . $kodePeminjaman;
-        $scannedItems = session()->get($sessionKey, []);
+		// 2. Ambil bukti validasi scan server-side yang terikat pada pengguna dan peminjaman aktif
+		$sessionKey = 'scanned_pengembalian_' . (Auth::id() ?? 'user') . '_' . $kodePeminjaman;
+		$scannedItems = session()->get($sessionKey, []);
 
-        // 3. Validasi input request secara ketat
-        $valData = $request->all();
-        if (!is_array($valData) || count($valData) !== $totalExpected) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Seluruh barang dalam peminjaman aktif wajib dipindai dan disertakan. Diterima ' . (is_array($valData) ? count($valData) : 0) . ' dari ' . $totalExpected . ' barang.'
-            ], 422);
-        }
+		// 3. Validasi input request secara ketat
+		$valData = $request->all();
+		if (!is_array($valData) || count($valData) !== $totalExpected) {
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Seluruh barang dalam peminjaman aktif wajib dipindai dan disertakan. Diterima ' . (is_array($valData) ? count($valData) : 0) . ' dari ' . $totalExpected . ' barang.'
+			], 422);
+		}
 
-        $requestItemCodes = [];
-        foreach ($valData as $item) {
-            if (!isset($item['item_code']) || !isset($item['condition']) || !isset($item['isChecked'])) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Format data pengembalian tidak valid.'
-                ], 422);
-            }
+		$requestItemCodes = [];
+		foreach ($valData as $item) {
+			if (!isset($item['item_code']) || !isset($item['condition']) || !isset($item['isChecked'])) {
+				return response()->json([
+					'status' => 'error',
+					'message' => 'Format data pengembalian tidak valid.'
+				], 422);
+			}
 
-            $code = $item['item_code'];
-            $condition = strtolower($item['condition']);
-            $isChecked = filter_var($item['isChecked'], FILTER_VALIDATE_BOOLEAN);
+			$code = $item['item_code'];
+			$condition = strtolower($item['condition']);
+			$isChecked = filter_var($item['isChecked'], FILTER_VALIDATE_BOOLEAN);
 
-            // Kondisi hanya boleh 'baik' atau 'rusak'
-            if (!in_array($condition, ['baik', 'rusak'])) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => "Kondisi barang {$code} harus bernilai 'baik' atau 'rusak'."
-                ], 422);
-            }
+			// Kondisi hanya boleh 'baik' atau 'rusak'
+			if (!in_array($condition, ['baik', 'rusak'])) {
+				return response()->json([
+					'status' => 'error',
+					'message' => "Kondisi barang {$code} harus bernilai 'baik' atau 'rusak'."
+				], 422);
+			}
 
-            if (!$isChecked) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => "Barang {$code} belum divalidasi melalui pemindaian."
-                ], 422);
-            }
+			if (!$isChecked) {
+				return response()->json([
+					'status' => 'error',
+					'message' => "Barang {$code} belum divalidasi melalui pemindaian."
+				], 422);
+			}
 
-            // Pastikan kode barang benar-benar terkait dengan peminjaman tersebut
-            if (!in_array($code, $expectedItemCodes)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => "Barang {$code} tidak terdaftar dalam peminjaman aktif ini."
-                ], 422);
-            }
+			// Pastikan kode barang benar-benar terkait dengan peminjaman tersebut
+			if (!in_array($code, $expectedItemCodes)) {
+				return response()->json([
+					'status' => 'error',
+					'message' => "Barang {$code} tidak terdaftar dalam peminjaman aktif ini."
+				], 422);
+			}
 
-            // Pastikan seluruh barang sudah tercatat sebagai hasil validasi scan pada proses pengembalian ini
-            if (!in_array($code, $scannedItems)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => "Barang {$code} belum tercatat hasil scan di server. Silakan lakukan pemindaian kamera."
-                ], 422);
-            }
+			// Pastikan seluruh barang sudah tercatat sebagai hasil validasi scan pada proses pengembalian ini
+			if (!in_array($code, $scannedItems)) {
+				return response()->json([
+					'status' => 'error',
+					'message' => "Barang {$code} belum tercatat hasil scan di server. Silakan lakukan pemindaian kamera."
+				], 422);
+			}
 
-            // Pastikan setiap barang wajib tercantum tepat satu kali
-            if (in_array($code, $requestItemCodes)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => "Barang {$code} terduplikasi dalam request."
-                ], 422);
-            }
+			// Pastikan setiap barang wajib tercantum tepat satu kali
+			if (in_array($code, $requestItemCodes)) {
+				return response()->json([
+					'status' => 'error',
+					'message' => "Barang {$code} terduplikasi dalam request."
+				], 422);
+			}
 
-            $requestItemCodes[] = $code;
-        }
+			$requestItemCodes[] = $code;
+		}
 
-        // Pastikan tidak ada barang yang kurang, lebih, atau asing
-        $diffExpected = array_diff($expectedItemCodes, $requestItemCodes);
-        $diffRequest = array_diff($requestItemCodes, $expectedItemCodes);
-        if (!empty($diffExpected) || !empty($diffRequest)) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Daftar barang pengembalian tidak cocok dengan rincian peminjaman aktif di database.'
-            ], 422);
-        }
+		// Pastikan tidak ada barang yang kurang, lebih, atau asing
+		$diffExpected = array_diff($expectedItemCodes, $requestItemCodes);
+		$diffRequest = array_diff($requestItemCodes, $expectedItemCodes);
+		if (!empty($diffExpected) || !empty($diffRequest)) {
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Daftar barang pengembalian tidak cocok dengan rincian peminjaman aktif di database.'
+			], 422);
+		}
 
-        // 4. Lakukan mutasi dalam transaksi database dengan rollback jika terjadi kegagalan
-        DB::beginTransaction();
+		// 4. Lakukan mutasi dalam transaksi database dengan rollback jika terjadi kegagalan
+		DB::beginTransaction();
 
-        try {
-            // Simpan record Pengembalian dengan status 'Lengkap'
-            $pengembalian = Pengembalian::create([
-                'uuid' => (string) Str::uuid(),
-                'kode_pengembalian' => 'PG-' . time(),
-                'kode_peminjaman' => $kodePeminjaman,
-                'tanggal_kembali' => now(),
-                'status' => 'Lengkap',
-                'peminjam' => Auth::user()->nama_lengkap ?? $peminjaman->peminjam ?? 'Peminjam',
-            ]);
+		try {
+			// Simpan record Pengembalian dengan status 'Lengkap'
+			$pengembalian = Pengembalian::create([
+				'uuid' => (string) Str::uuid(),
+				'kode_pengembalian' => 'PG-' . time(),
+				'kode_peminjaman' => $kodePeminjaman,
+				'tanggal_kembali' => now(),
+				'status' => 'Lengkap',
+				'peminjam' => Auth::user()->nama_lengkap ?? $peminjaman->peminjam ?? 'Peminjam',
+			]);
 
-            foreach ($valData as $item) {
-                $code = $item['item_code'];
-                $condition = strtolower($item['condition']);
+			foreach ($valData as $item) {
+				$code = $item['item_code'];
+				$condition = strtolower($item['condition']);
 
-                // Simpan DetailPengembalian
-                DetailPengembalian::create([
-                    'uuid' => (string) Str::uuid(),
-                    'kode_pengembalian' => $pengembalian->kode_pengembalian,
-                    'kode_barang' => $code,
-                    'status' => $condition,
-                    'deskripsi' => 'Barang Telah Dikembalikan',
-                ]);
+				// Simpan DetailPengembalian
+				DetailPengembalian::create([
+					'uuid' => (string) Str::uuid(),
+					'kode_pengembalian' => $pengembalian->kode_pengembalian,
+					'kode_barang' => $code,
+					'status' => $condition,
+					'deskripsi' => 'Barang Telah Dikembalikan',
+				]);
 
-                // Update status dan sisa_limit di tabel Barang & BmnBarang
-                $barang = Barang::where('kode_barang', $code)->first();
-                $bmnItem = BmnBarang::where('kode_barang', $code)->first();
+				// Update status dan sisa_limit di tabel Barang & BmnBarang
+				$barang = Barang::where('kode_barang', $code)->first();
+				$bmnItem = BmnBarang::where('kode_barang', $code)->first();
 
-                if ($barang) {
-                    $maxLimit = $barang->limit ?? ($bmnItem ? max(1, (int) $bmnItem->jumlah) : 1);
+				if ($barang) {
+					$maxLimit = $barang->limit ?? ($bmnItem ? max(1, (int) $bmnItem->jumlah) : 1);
 
-                    if ($condition === 'rusak') {
-                        // Barang dikembalikan dalam kondisi rusak -> tidak dapat dipinjam kembali
-                        $barang->update([
-                            'status' => 'tidak-tersedia',
-                        ]);
+					if ($condition === 'rusak') {
+						// Barang dikembalikan dalam kondisi rusak -> tidak dapat dipinjam kembali
+						$barang->update([
+							'status' => 'tidak-tersedia',
+						]);
 
-                        if ($bmnItem) {
-                            $bmnItem->update(['kondisi' => 'Rusak']);
+						if ($bmnItem) {
+							$bmnItem->update(['kondisi' => 'Rusak']);
 
-                            // Cegah duplikasi laporan kerusakan jika sudah ada yang pending/disetujui atau dalam perawatan aktif
-                            $activeReportExists = LaporanKerusakan::where('barang_id', $bmnItem->id)
-                                ->whereIn('status', ['pending', 'disetujui'])
-                                ->exists();
-                            $activeMaintenanceExists = PerawatanInventaris::where('barang_id', $bmnItem->id)
-                                ->whereIn('status', ['pending', 'proses', 'diperbaiki'])
-                                ->exists();
+							// Cegah duplikasi laporan kerusakan jika sudah ada yang pending/disetujui atau dalam perawatan aktif
+							$activeReportExists = LaporanKerusakan::where('barang_id', $bmnItem->id)
+								->whereIn('status', ['pending', 'disetujui'])
+								->exists();
+							$activeMaintenanceExists = PerawatanInventaris::where('barang_id', $bmnItem->id)
+								->whereIn('status', ['pending', 'proses', 'diperbaiki'])
+								->exists();
 
-                            if (!$activeReportExists && !$activeMaintenanceExists) {
-                                LaporanKerusakan::create([
-                                    'uuid' => (string) Str::uuid(),
-                                    'barang_id' => $bmnItem->id,
-                                    'user_id' => Auth::id(),
-                                    'jenis_kerusakan' => 'Kerusakan Pasca Penggunaan',
-                                    'deskripsi' => 'Barang dikembalikan dalam kondisi rusak pada pengembalian ' . $pengembalian->kode_pengembalian . ' (Peminjaman: ' . $kodePeminjaman . ').',
-                                    'foto' => null,
-                                    'status' => 'disetujui',
-                                ]);
-                            }
-                        }
-                    } elseif ($condition === 'hilang') {
-                        // Barang hilang / belum dikembalikan -> tidak tersedia
-                        $barang->update([
-                            'status' => 'tidak-tersedia',
-                        ]);
-                    } else {
-                        // Barang dikembalikan dalam kondisi baik -> pulihkan stok ketersediaan
-                        // Hitung transaksi peminjaman aktif lainnya (status 'Proses') yang masih menahan barang ini
-                        $otherActiveLoansCount = DetailPeminjaman::where('kode_barang', $code)
-                            ->where('kode_peminjaman', '!=', $kodePeminjaman)
-                            ->whereHas('peminjaman', function ($q) {
-                                $q->where('status', 'Proses');
-                            })
-                            ->count();
+							if (!$activeReportExists && !$activeMaintenanceExists) {
+								LaporanKerusakan::create([
+									'uuid' => (string) Str::uuid(),
+									'barang_id' => $bmnItem->id,
+									'user_id' => Auth::id(),
+									'jenis_kerusakan' => 'Kerusakan Pasca Penggunaan',
+									'deskripsi' => 'Barang dikembalikan dalam kondisi rusak pada pengembalian ' . $pengembalian->kode_pengembalian . ' (Peminjaman: ' . $kodePeminjaman . ').',
+									'foto' => null,
+									'status' => 'disetujui',
+								]);
+							}
+						}
+					} elseif ($condition === 'hilang') {
+						// Barang hilang / belum dikembalikan -> tidak tersedia
+						$barang->update([
+							'status' => 'tidak-tersedia',
+						]);
+					} else {
+						// Barang dikembalikan dalam kondisi baik -> pulihkan stok ketersediaan
+						// Hitung transaksi peminjaman aktif lainnya (status 'Proses') yang masih menahan barang ini
+						$otherActiveLoansCount = DetailPeminjaman::where('kode_barang', $code)
+							->where('kode_peminjaman', '!=', $kodePeminjaman)
+							->whereHas('peminjaman', function ($q) {
+								$q->where('status', 'Proses');
+							})
+							->count();
 
-                        $restoredLimit = max(0, $maxLimit - $otherActiveLoansCount);
-                        $statusBarang = ($restoredLimit > 0) ? 'tersedia' : 'tidak-tersedia';
+						$restoredLimit = max(0, $maxLimit - $otherActiveLoansCount);
+						$statusBarang = ($restoredLimit > 0) ? 'tersedia' : 'tidak-tersedia';
 
-                        $barang->update([
-                            'status' => $statusBarang,
-                            'sisa_limit' => $restoredLimit,
-                        ]);
+						$barang->update([
+							'status' => $statusBarang,
+							'sisa_limit' => $restoredLimit,
+						]);
 
-                        if ($bmnItem && in_array($bmnItem->kondisi, ['Rusak', 'Kurang Baik'])) {
-                            $bmnItem->update(['kondisi' => 'Baik']);
-                        }
-                    }
-                }
-            }
+						if ($bmnItem && in_array($bmnItem->kondisi, ['Rusak', 'Kurang Baik'])) {
+							$bmnItem->update(['kondisi' => 'Baik']);
+						}
+					}
+				}
+			}
 
-            // Update status Peminjaman menjadi 'Selesai' HANYA jika seluruh pengembalian berhasil diproses
-            $peminjaman->status = 'Selesai';
-            $peminjaman->save();
+			// Update status Peminjaman menjadi 'Selesai' HANYA jika seluruh pengembalian berhasil diproses
+			$peminjaman->status = 'Selesai';
+			$peminjaman->save();
 
-            // Bersihkan bukti scan di session setelah transaksi berhasil
-            session()->forget($sessionKey);
-            session()->put('kodePengembalian', $pengembalian->kode_pengembalian);
+			// Bersihkan bukti scan di session setelah transaksi berhasil
+			session()->forget($sessionKey);
+			session()->put('kodePengembalian', $pengembalian->kode_pengembalian);
 
-            DB::commit();
+			DB::commit();
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Data pengembalian berhasil disimpan.',
-            ], 200);
+			return response()->json([
+				'status' => 'success',
+				'message' => 'Data pengembalian berhasil disimpan.',
+			], 200);
 
-        } catch (Exception $e) {
-            DB::rollBack();
-            Log::error('Gagal menyimpan pengembalian:', ['error' => $e->getMessage()]);
+		} catch (Exception $e) {
+			DB::rollBack();
+			Log::error('Gagal menyimpan pengembalian:', ['error' => $e->getMessage()]);
 
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Terjadi kesalahan saat menyimpan data pengembalian: ' . $e->getMessage(),
-            ], 500);
-        }
-    }
+			return response()->json([
+				'status' => 'error',
+				'message' => 'Terjadi kesalahan saat menyimpan data pengembalian: ' . $e->getMessage(),
+			], 500);
+		}
+	}
 
 	public function validateItem(Request $request)
 	{
@@ -397,23 +397,60 @@ class PengembalianController extends Controller
 
 		// Ambil daftar barang dari database peminjaman aktif
 		$detailPeminjaman = DetailPeminjaman::where('kode_peminjaman', $kodePeminjaman)->get();
-		$validItemCodes = $detailPeminjaman->pluck('kode_barang')->all();
+		$validItemCodes = $detailPeminjaman->pluck('kode_barang')->map(fn($code) => (string) $code)->all();
 
-		// Normalisasi khusus jika hasil scan memuat prefix 'QR-' dari generator/label lama
-		if (!in_array($itemCode, $validItemCodes) && str_starts_with($itemCode, 'QR-')) {
+		$resolvedCode = null;
+
+		// 1. Cek apakah itemCode langsung cocok dengan kode_barang transaksi aktif
+		if (in_array($itemCode, $validItemCodes, true)) {
+			$resolvedCode = $itemCode;
+		}
+
+		// 2. Normalisasi khusus jika hasil scan memuat prefix 'QR-' dari generator/label lama
+		if ($resolvedCode === null && str_starts_with($itemCode, 'QR-')) {
 			$strippedCode = substr($itemCode, 3);
-			if (in_array($strippedCode, $validItemCodes)) {
-				$itemCode = $strippedCode;
+			if (in_array($strippedCode, $validItemCodes, true)) {
+				$resolvedCode = $strippedCode;
+			}
+		}
+
+		// 3. Jika belum cocok, cari identifier melalui Barang.uuid
+		if ($resolvedCode === null) {
+			$barangCode = Barang::where('uuid', $itemCode)->value('kode_barang');
+			if ($barangCode !== null) {
+				$resolvedCode = (string) $barangCode;
+			}
+		}
+
+		// 4. Jika belum ditemukan, cari melalui BmnBarang.uuid
+		if ($resolvedCode === null) {
+			$bmnCode = BmnBarang::where('uuid', $itemCode)->value('kode_barang');
+			if ($bmnCode !== null) {
+				$resolvedCode = (string) $bmnCode;
+			}
+		}
+
+		// 5. Jika belum ditemukan, cek UUID lama pada nama file qr_code BmnBarang (exact path/filename)
+		if ($resolvedCode === null && Str::isUuid($itemCode)) {
+			$exactQrPath = 'bmn/qrcode/qr_' . $itemCode . '.svg';
+			$exactQrFile = 'qr_' . $itemCode . '.svg';
+			$legacyBmnCode = BmnBarang::where('qr_code', $exactQrPath)
+				->orWhere('qr_code', $exactQrFile)
+				->value('kode_barang');
+			if ($legacyBmnCode !== null) {
+				$resolvedCode = (string) $legacyBmnCode;
 			}
 		}
 
 		// Tolak QR yang bukan milik peminjaman aktif
-		if (!in_array($itemCode, $validItemCodes)) {
+		if ($resolvedCode === null || !in_array($resolvedCode, $validItemCodes, true)) {
 			return response()->json([
 				'success' => false,
 				'message' => 'QR barang tidak terdaftar dalam peminjaman aktif ini.'
 			], 404);
 		}
+
+		$itemCode = $resolvedCode;
 
 		$sessionKey = 'scanned_pengembalian_' . (Auth::id() ?? 'user') . '_' . $kodePeminjaman;
 		$scannedItems = session()->get($sessionKey, []);
@@ -483,7 +520,7 @@ class PengembalianController extends Controller
 		}
 
 		if (!$pengembalian) {
-			toastr()->error('Bukti pengembalian tidak ditemukan.');
+			notify()->error()->message('Bukti pengembalian tidak ditemukan.')->send();
 			return redirect()->route('user.option');
 		}
 
