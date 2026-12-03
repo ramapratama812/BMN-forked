@@ -2,24 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\ActivityLogger;
 use App\Http\Controllers\Controller;
 use App\Models\BmnBarang;
-use App\Models\BmnRuangan;
-use App\Models\BmnKategori;
-use App\Models\Pengguna;
-use App\Models\UnitKerja;
 use App\Models\BmnJenisKerusakan;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use App\Models\BmnKategori;
+use App\Models\BmnRuangan;
+use App\Models\Pengguna;
+use App\Models\PerawatanInventaris;
+use App\Models\UnitKerja;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use App\Models\PerawatanInventaris;
-use App\Helpers\ActivityLogger;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class BmnController extends Controller
 {
@@ -351,19 +352,20 @@ class BmnController extends Controller
 
     public function jenisKerusakanDestroy($uuid)
     {
-        BmnJenisKerusakan::where('uuid', $uuid)->delete();
+        DB::transaction(function () use ($uuid) {
+            $data = BmnJenisKerusakan::where('uuid', $uuid)->firstOrFail();
+            $namaJenisKerusakan = $data->nama_jenis_kerusakan;
 
-        $data = BmnJenisKerusakan::where('uuid', $uuid)->firstOrFail();
-        $namaJenisKerusakan = $data->nama_jenis_kerusakan;
-        $data->delete();
+            $data->delete();
 
-        ActivityLogger::catat(
-            'Hapus',
-            'Jenis Kerusakan',
-            'Menghapus jenis kerusakan "' . $namaJenisKerusakan . '"'
-        );
+            ActivityLogger::catat(
+                'Hapus',
+                'Jenis Kerusakan',
+                'Menghapus jenis kerusakan "' . $namaJenisKerusakan . '"'
+            );
+        });
 
-        return redirect()->back()->with('success', 'Data berhasil dihapus.');
+        return redirect()->back()->with('success', 'Data jenis kerusakan berhasil dihapus.');
     }
 
     public function jenisKerusakanSearch(Request $request)
