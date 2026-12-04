@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Data Penghapusan</title>
     <style>
-        body { font-family: sans-serif; color: #333; }
+        body {
+            font-family: sans-serif;
+            color: #333;
+        }
 
         /* Style untuk Header Logo & Judul */
         .header-table {
@@ -12,18 +16,22 @@
             border: none;
             margin-bottom: 10px;
         }
+
         .header-table td {
             border: none;
             vertical-align: middle;
         }
+
         .logo-left {
             text-align: left;
             width: 20%;
         }
+
         .logo-right {
             text-align: right;
             width: 20%;
         }
+
         .title-center {
             text-align: center;
             width: 60%;
@@ -35,8 +43,8 @@
             width: auto;
         }
 
-        /* Ukuran Logo Esimprod (Dibuat lebih kecil) */
-        .logo-esimprod {
+        /* Ukuran Logo esimba (Dibuat lebih kecil) */
+        .logo-esimba {
             height: 32px;
             width: auto;
         }
@@ -54,7 +62,9 @@
             border-collapse: collapse;
             margin-top: 10px;
         }
-        .data-table th, .data-table td {
+
+        .data-table th,
+        .data-table td {
             border: 1px solid #ccc;
             padding: 10px 8px;
             font-size: 12px;
@@ -70,11 +80,13 @@
 
         hr {
             border: 0;
-            border-top: 2px solid #1b365d; /* Mengikuti warna tema */
+            border-top: 2px solid #1b365d;
+            /* Mengikuti warna tema */
             margin-top: 5px;
         }
     </style>
 </head>
+
 <body>
 
     <table class="header-table">
@@ -86,7 +98,7 @@
                 <h2 class="title-text">Data Penghapusan Barang</h2>
             </td>
             <td class="logo-right">
-                <img src="{{ public_path('img/assets/logo_esimba_bluebg.png') }}" class="logo-esimprod">
+                <img src="{{ public_path('img/assets/logo_esimba_bluebg.png') }}" class="logo-esimba">
             </td>
         </tr>
     </table>
@@ -104,15 +116,16 @@
         </thead>
         <tbody>
             @foreach ($data as $i => $row)
-            <tr>
-                <td style="text-align: center;">{{ $i + 1 }}</td>
-                <td>{{ $row->barang->nama_barang }}</td>
-                <td>{{ $row->barang->kode_barang }}</td>
-                <td style="text-align: center;">{{ $row->created_at->format('d-m-Y') }}</td>
-            </tr>
+                <tr>
+                    <td style="text-align: center;">{{ $i + 1 }}</td>
+                    <td>{{ $row->barang->nama_barang }}</td>
+                    <td>{{ $row->barang->kode_barang }}</td>
+                    <td style="text-align: center;">{{ $row->created_at->format('d-m-Y') }}</td>
+                </tr>
             @endforeach
         </tbody>
     </table>
 
 </body>
+
 </html>

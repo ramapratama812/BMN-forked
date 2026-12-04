@@ -7,10 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\BmnBarang;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
-use Imagick;
-use ImagickException;
+use App\Helpers\QrCodeHelper;
+use BaconQrCode\Common\ErrorCorrectionLevel;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 use App\Models\PerawatanInventaris;
+use Throwable;
 
 class InventarisUserController extends Controller
 {
@@ -113,50 +115,28 @@ class InventarisUserController extends Controller
     {
         $url = route('user.inventaris.scan', 'ALL');
 
-        // Generate QR dalam memori
-        $qrData = QrCode::format('png')
-            ->size(600)
-            ->margin(1)
-            ->generate($url);
-
         try {
-            $qr = new Imagick();
-            $qr->readImageBlob($qrData);
+            // Generate QR PNG dalam memori menggunakan GD (tanpa Imagick)
+            // Gunakan ErrorCorrectionLevel::H() agar QR tetap terbaca meski tertimpa logo di tengah
+            $qrData = QrCodeHelper::generatePngBinary($url, 600, 1, ErrorCorrectionLevel::H());
 
-            $logoPath = public_path('img/assets/esimprod_logo_bg.png');
+            $manager = new ImageManager(new Driver());
+            $qr = $manager->read($qrData);
+
+            $logoPath = public_path('img/assets/logo_esimba_blue.png');
 
             if (file_exists($logoPath)) {
-                $logo = new Imagick($logoPath);
+                $logo = $manager->read($logoPath);
 
                 // Resize tetap proporsional
-                $logoSize = intval($qr->getImageWidth() * 0.20);
-
-                $logo->resizeImage(
-                    $logoSize,
-                    $logoSize,
-                    Imagick::FILTER_LANCZOS,
-                    1
-                );
+                $logoSize = intval($qr->width() * 0.20);
+                $logo->scale($logoSize, $logoSize);
 
                 // Posisi tengah
-                $x = intval(($qr->getImageWidth() - $logoSize) / 2);
-                $y = intval(($qr->getImageHeight() - $logoSize) / 2);
-
-                $qr->compositeImage(
-                    $logo,
-                    Imagick::COMPOSITE_OVER,
-                    $x,
-                    $y
-                );
-
-                $logo->clear();
-                $logo->destroy();
+                $qr->place($logo, 'center');
             }
 
-            $qrOutput = $qr->getImageBlob();
-
-            $qr->clear();
-            $qr->destroy();
+            $qrOutput = $qr->toPng()->toString();
 
             return Response::streamDownload(
                 function () use ($qrOutput) {
@@ -167,8 +147,7 @@ class InventarisUserController extends Controller
                     'Content-Type' => 'image/png',
                 ]
             );
-
-        } catch (ImagickException $e) {
+        } catch (Throwable $e) {
             return back()->with(
                 'error',
                 'Gagal membuat QR. Error: ' . $e->getMessage()

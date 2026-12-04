@@ -8,18 +8,22 @@ use BaconQrCode\Common\ErrorCorrectionLevel;
 class QrCodeHelper
 {
     /**
-     * Generate QR Code sebagai PNG data URI menggunakan GD (tanpa Imagick).
-     * Cocok untuk embed di DomPDF.
+     * Generate QR Code sebagai binary PNG menggunakan GD (tanpa Imagick).
      *
-     * @param string $text   Data yang di-encode ke QR
-     * @param int    $size   Ukuran output gambar (pixel)
-     * @param int    $margin Margin (dalam modul)
-     * @return string        "data:image/png;base64,..."
+     * @param string                    $text            Data yang di-encode ke QR
+     * @param int                       $size            Ukuran output gambar (pixel)
+     * @param int                       $margin          Margin (dalam modul)
+     * @param ErrorCorrectionLevel|null $errorCorrection Level koreksi error (default: M)
+     * @return string                                    Binary PNG image data
      */
-    public static function generatePngDataUri(string $text, int $size = 250, int $margin = 2): string
-    {
+    public static function generatePngBinary(
+        string $text,
+        int $size = 250,
+        int $margin = 2,
+        ?ErrorCorrectionLevel $errorCorrection = null
+    ): string {
         // Encode QR menggunakan BaconQrCode Encoder
-        $qrCode = Encoder::encode($text, ErrorCorrectionLevel::M());
+        $qrCode = Encoder::encode($text, $errorCorrection ?? ErrorCorrectionLevel::M());
 
         $matrix = $qrCode->getMatrix();
         $dimension = $matrix->getHeight(); // jumlah modul (biasanya 21–45)
@@ -59,6 +63,20 @@ class QrCodeHelper
         $pngData = ob_get_clean();
         imagedestroy($img);
 
-        return 'data:image/png;base64,' . base64_encode($pngData);
+        return $pngData;
+    }
+
+    /**
+     * Generate QR Code sebagai PNG data URI menggunakan GD (tanpa Imagick).
+     * Cocok untuk embed di DomPDF.
+     *
+     * @param string $text   Data yang di-encode ke QR
+     * @param int    $size   Ukuran output gambar (pixel)
+     * @param int    $margin Margin (dalam modul)
+     * @return string        "data:image/png;base64,..."
+     */
+    public static function generatePngDataUri(string $text, int $size = 250, int $margin = 2): string
+    {
+        return 'data:image/png;base64,' . base64_encode(self::generatePngBinary($text, $size, $margin));
     }
 }

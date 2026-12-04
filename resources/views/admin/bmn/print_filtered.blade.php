@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,41 +15,168 @@
         }
 
         /* ... CSS lainnya tetap sama ... */
-        * { font-family: "Calibri", Arial, sans-serif; box-sizing: border-box; }
-        body { margin: 0; color: #111827; background-color: #fff; font-size: 11px; }
+        * {
+            font-family: "Calibri", Arial, sans-serif;
+            box-sizing: border-box;
+        }
 
-        .cover-page { width: 100%; text-align: center; display: block; padding-top: 50px; }
-        .cover-title { font-size: 32pt; font-weight: bold; margin-bottom: 5px; letter-spacing: 2px; }
-        .cover-subtitle { font-size: 18pt; font-weight: bold; margin-bottom: 40px; text-transform: uppercase; }
-        .logo-container-cover { margin: 50px 0; }
-        .logo-large { width: 300px; height: auto; }
-        .cover-footer { margin-top: 60px; font-size: 16pt; font-weight: bold; line-height: 1.5; text-transform: uppercase; }
+        body {
+            margin: 0;
+            color: #111827;
+            background-color: #fff;
+            font-size: 11px;
+        }
 
-        .page-break { page-break-before: always; clear: both; }
+        .cover-page {
+            width: 100%;
+            text-align: center;
+            display: block;
+            padding-top: 50px;
+        }
 
-        .header-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; }
-        .header-table td { border: none; vertical-align: middle; padding-bottom: 10px; }
-        .header-left { text-align: left; width: 50%; }
-        .header-right { text-align: right; width: 50%; }
-        .logo-img { height: 45px; width: auto; }
-        .logo-esimprod { height: 30px; width: auto; }
+        .cover-title {
+            font-size: 32pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
 
-        table.data-table { width: 100%; border-collapse: collapse; margin-top: 10px; table-layout: fixed; }
-        th { background-color: #1b365d; color: #ffffff; padding: 10px 4px; text-align: center; border: 1px solid #000; font-weight: bold; font-size: 10px; text-transform: uppercase; }
-        .data-table td { border: 1px solid #000; padding: 6px 4px; text-align: center; vertical-align: middle; word-wrap: break-word; font-size: 10px; }
+        .cover-subtitle {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
 
-        .col-no { width: 3%; }       /* Dipersempit */
-        .col-kode { width: 10%; }
-        .col-nup { width: 4%; }      /* Dipersempit */
-        .col-nama { width: 15%; text-align: left !important; padding-left: 8px !important; }
-        .col-merk { width: 8%; }
-        .col-kondisi { width: 6%; }
-        .col-tgl { width: 8%; }
-        .col-nilai { width: 9%; text-align: right !important; }
-        .col-ruang { width: 9%; }
-        .col-ket { width: 28%; }
+        .logo-container-cover {
+            margin: 50px 0;
+        }
+
+        .logo-large {
+            width: 300px;
+            height: auto;
+        }
+
+        .cover-footer {
+            margin-top: 60px;
+            font-size: 16pt;
+            font-weight: bold;
+            line-height: 1.5;
+            text-transform: uppercase;
+        }
+
+        .page-break {
+            page-break-before: always;
+            clear: both;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .header-table td {
+            border: none;
+            vertical-align: middle;
+            padding-bottom: 10px;
+        }
+
+        .header-left {
+            text-align: left;
+            width: 50%;
+        }
+
+        .header-right {
+            text-align: right;
+            width: 50%;
+        }
+
+        .logo-img {
+            height: 45px;
+            width: auto;
+        }
+
+        .logo-esimba {
+            height: 30px;
+            width: auto;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            table-layout: fixed;
+        }
+
+        th {
+            background-color: #1b365d;
+            color: #ffffff;
+            padding: 10px 4px;
+            text-align: center;
+            border: 1px solid #000;
+            font-weight: bold;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .data-table td {
+            border: 1px solid #000;
+            padding: 6px 4px;
+            text-align: center;
+            vertical-align: middle;
+            word-wrap: break-word;
+            font-size: 10px;
+        }
+
+        .col-no {
+            width: 3%;
+        }
+
+        /* Dipersempit */
+        .col-kode {
+            width: 10%;
+        }
+
+        .col-nup {
+            width: 4%;
+        }
+
+        /* Dipersempit */
+        .col-nama {
+            width: 15%;
+            text-align: left !important;
+            padding-left: 8px !important;
+        }
+
+        .col-merk {
+            width: 8%;
+        }
+
+        .col-kondisi {
+            width: 6%;
+        }
+
+        .col-tgl {
+            width: 8%;
+        }
+
+        .col-nilai {
+            width: 9%;
+            text-align: right !important;
+        }
+
+        .col-ruang {
+            width: 9%;
+        }
+
+        .col-ket {
+            width: 28%;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="cover-page">
@@ -60,7 +188,7 @@
 
         <div class="logo-container-cover">
             @php $logoTvri = public_path('img/assets/logo_tvri_icon.png'); @endphp
-            @if(file_exists($logoTvri))
+            @if (file_exists($logoTvri))
                 <img src="data:image/png;base64,{{ base64_encode(file_get_contents($logoTvri)) }}" class="logo-large">
             @endif
         </div>
@@ -77,14 +205,16 @@
     <table class="header-table">
         <tr>
             <td class="header-left">
-                @if(file_exists($logoTvri))
-                    <img src="data:image/png;base64,{{ base64_encode(file_get_contents($logoTvri)) }}" class="logo-img" alt="Logo TVRI">
+                @if (file_exists($logoTvri))
+                    <img src="data:image/png;base64,{{ base64_encode(file_get_contents($logoTvri)) }}" class="logo-img"
+                        alt="Logo TVRI">
                 @endif
             </td>
             <td class="header-right">
-                @php $logoEsimprod = public_path('img/assets/logo_esimba_white.png'); @endphp
-                @if(file_exists($logoEsimprod))
-                    <img src="data:image/png;base64,{{ base64_encode(file_get_contents($logoEsimprod)) }}" class="logo-esimprod" alt="Logo Esimprod">
+                @php $logoEsimba = public_path('img/assets/logo_esimba_white.png'); @endphp
+                @if (file_exists($logoEsimba))
+                    <img src="data:image/png;base64,{{ base64_encode(file_get_contents($logoEsimba)) }}"
+                        class="logo-esimba" alt="Logo Esimba">
                 @endif
             </td>
         </tr>
@@ -114,7 +244,8 @@
                     <td class="col-nama">{{ $b->nama_barang }}</td>
                     <td>{{ $b->merk ?? '-' }}</td>
                     <td>{{ $b->kondisi }}</td>
-                    <td>{{ $b->tanggal_perolehan ? \Carbon\Carbon::parse($b->tanggal_perolehan)->format('Y-m-d') : '-' }}</td>
+                    <td>{{ $b->tanggal_perolehan ? \Carbon\Carbon::parse($b->tanggal_perolehan)->format('Y-m-d') : '-' }}
+                    </td>
                     <td class="col-nilai">{{ number_format($b->nilai_perolehan, 0, ',', '.') }}</td>
                     <td>{{ $b->ruangan }}</td>
                     <td>{{ $b->catatan ?? '' }}</td>
@@ -152,4 +283,5 @@
         }
     </script>
 </body>
+
 </html>

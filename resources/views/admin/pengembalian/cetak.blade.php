@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Laporan Pengembalian</title>
     <style>
@@ -7,7 +8,7 @@
             font-family: sans-serif;
             font-size: 12px;
         }
-        
+
         /* Gaya untuk Header Logo */
         .header-container {
             width: 100%;
@@ -15,34 +16,39 @@
             padding-bottom: 10px;
             margin-bottom: 20px;
         }
+
         .header-table {
             width: 100%;
             border: none;
         }
+
         .header-table td {
             border: none;
             vertical-align: middle;
             padding: 0;
         }
+
         .logo-left {
             text-align: left;
         }
+
         .logo-right {
             text-align: right;
         }
+
         .title-center {
             text-align: center;
         }
 
         /* Ukuran khusus Logo TVRI (Kiri) */
         .logo-tvri {
-            height: 50px; 
+            height: 50px;
             width: auto;
         }
 
-        /* Ukuran khusus Logo ESIMPROD (Kanan) - Dibuat lebih kecil */
-        .logo-esimprod {
-            height: 35px; 
+        /* Ukuran khusus Logo ESIMBA (Kanan) - Dibuat lebih kecil */
+        .logo-esimba {
+            height: 35px;
             width: auto;
         }
 
@@ -52,9 +58,13 @@
             border-collapse: collapse;
             margin-top: 15px;
         }
-        table, th, td {
+
+        table,
+        th,
+        td {
             border: 1px solid #444;
         }
+
         th {
             background: #1b365d;
             color: white;
@@ -62,11 +72,13 @@
             text-align: center;
             font-weight: bold;
         }
+
         td {
             padding: 5px;
         }
     </style>
 </head>
+
 <body>
 
     <div class="header-container">
@@ -80,7 +92,7 @@
                     <p style="margin: 5px 0 0 0; color: #555;"></p>
                 </td>
                 <td class="logo-right">
-                    <img src="{{ public_path('img/assets/esimprod_logo.png') }}" class="logo-esimprod">
+                    <img src="{{ public_path('img/assets/logo_esimba_blue.png') }}" class="logo-esimba">
                 </td>
             </tr>
         </table>
@@ -103,46 +115,47 @@
 
         <tbody>
             @foreach ($pengembalian as $item)
-            <tr>
-                <td style="text-align: center;">{{ $loop->iteration }}</td>
-                <td>{{ $item->peminjaman->kode_peminjaman }}</td>
-                <td>{{ date('d-m-Y', strtotime($item->tanggal_kembali)) }}</td>
+                <tr>
+                    <td style="text-align: center;">{{ $loop->iteration }}</td>
+                    <td>{{ $item->peminjaman->kode_peminjaman }}</td>
+                    <td>{{ date('d-m-Y', strtotime($item->tanggal_kembali)) }}</td>
 
-                <td>
-                    @foreach ($item->detailPengembalian as $detail)
-                        {{ $detail->kode_barang }} <br>
-                    @endforeach
-                </td>
+                    <td>
+                        @foreach ($item->detailPengembalian as $detail)
+                            {{ $detail->kode_barang }} <br>
+                        @endforeach
+                    </td>
 
-                <td>
-                    @foreach ($item->detailPengembalian as $detail)
-                        {{ $detail->barang->nama_barang }} <br>
-                    @endforeach
-                </td>
+                    <td>
+                        @foreach ($item->detailPengembalian as $detail)
+                            {{ $detail->barang->nama_barang }} <br>
+                        @endforeach
+                    </td>
 
-                <td>
-                    @foreach ($item->detailPengembalian as $detail)
-                        {{ $detail->barang->jenisBarang->jenis_barang }} <br>
-                    @endforeach
-                </td>
+                    <td>
+                        @foreach ($item->detailPengembalian as $detail)
+                            {{ $detail->barang->jenisBarang->jenis_barang }} <br>
+                        @endforeach
+                    </td>
 
-                <td>{{ $item->peminjaman->peminjam }}</td>
+                    <td>{{ $item->peminjaman->peminjam }}</td>
 
-                <td>
-                    @foreach ($item->detailPengembalian as $detail)
-                        {{ ucfirst($detail->status) }} <br>
-                    @endforeach
-                </td>
+                    <td>
+                        @foreach ($item->detailPengembalian as $detail)
+                            {{ ucfirst($detail->status) }} <br>
+                        @endforeach
+                    </td>
 
-                <td>
-                    @foreach ($item->detailPengembalian as $detail)
-                        {{ $detail->deskripsi }} <br>
-                    @endforeach
-                </td>
-            </tr>
+                    <td>
+                        @foreach ($item->detailPengembalian as $detail)
+                            {{ $detail->deskripsi }} <br>
+                        @endforeach
+                    </td>
+                </tr>
             @endforeach
         </tbody>
     </table>
 
 </body>
+
 </html>
